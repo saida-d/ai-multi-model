@@ -1,0 +1,94 @@
+id: template_standard_flow
+name: Template Standard Flow
+inputs:
+  company:
+    type: string
+    is_chat_input: false
+outputs:
+  Summary:
+    type: string
+    reference: ${summary_llm.output}
+  Assets_individual_output:
+    type: string
+    reference: ${assets_llm.output}
+  Liabilities_individual_output:
+    type: string
+    reference: ${liabilities_llm.output}
+  Stock_individual_output:
+    type: string
+    reference: ${stock_llm.output}
+nodes:
+- name: assets_llm
+  type: llm
+  source:
+    type: code
+    path: assets_llm.jinja2
+  inputs:
+    deployment_name: gpt-4.1
+    temperature: 1
+    top_p: 1
+    response_format:
+      type: text
+    company: ${inputs.company}
+  provider: AzureOpenAI
+  connection: reserch-agent-resource_aoai
+  api: chat
+  module: promptflow.tools.aoai
+  use_variants: false
+- name: liabilities_llm
+  type: llm
+  source:
+    type: code
+    path: liabilities_llm.jinja2
+  inputs:
+    deployment_name: gpt-5-mini
+    temperature: 1
+    top_p: 1
+    response_format:
+      type: text
+    company: ${inputs.company}
+  provider: AzureOpenAI
+  connection: reserch-agent-resource_aoai
+  api: chat
+  module: promptflow.tools.aoai
+  use_variants: false
+- name: stock_llm
+  type: llm
+  source:
+    type: code
+    path: stock_llm.jinja2
+  inputs:
+    deployment_name: gpt-5-mini
+    temperature: 1
+    top_p: 1
+    response_format:
+      type: text
+    company: ${inputs.company}
+  provider: AzureOpenAI
+  connection: reserch-agent-resource_aoai
+  api: chat
+  module: promptflow.tools.aoai
+  use_variants: false
+- name: summary_llm
+  type: llm
+  source:
+    type: code
+    path: summary_llm.jinja2
+  inputs:
+    deployment_name: gpt-5-mini
+    temperature: 1
+    top_p: 1
+    response_format:
+      type: text
+    assets: ${assets_llm.output}
+    company: ${inputs.company}
+    liabilities: ${liabilities_llm.output}
+    stock_info: ${stock_llm.output}
+  provider: AzureOpenAI
+  connection: reserch-agent-resource_aoai
+  api: chat
+  module: promptflow.tools.aoai
+  use_variants: false
+node_variants: {}
+environment:
+  python_requirements_txt: requirements.txt
